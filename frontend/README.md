@@ -1,81 +1,144 @@
-# Frontend: Inventory & Warehouse Management SaaS
+# Frontend: StockPulse (Inventory & Warehouse Management SaaS)
 
-The web application for the Inventory & Warehouse Management System. One React codebase serves every user group:
+The web application for the Inventory & Warehouse Management System, branded **StockPulse**. One React codebase serves every user group:
 
-- **Company users:** Owner/Admin, Warehouse Manager, Purchase Officer, Sales Officer and Accountant use the desktop dashboard.
-- **Warehouse staff:** a mobile-first, scan-based task screen (receive, put away, pick, pack, count) for low-cost Android phones.
-- **Portals:** separate, simplified screens for suppliers and customers.
-- **Super Admin:** platform screens for managing tenant companies and subscriptions.
+- **Super Admin:** platform screens for tenant companies, subscriptions, billing and platform staff.
+- **Company users:** Company Admin, Warehouse Manager, Purchase Officer, Sales Officer, Warehouse Staff and Accountant. Each role sees only the menus and actions its permissions allow.
+- **Later:** a mobile-first, scan-based screen for warehouse staff, plus supplier and customer portals.
 
-> **Status:** Not started. This folder holds only this README until development begins.
+> **Status:** Frontend Sets 01–03 are done and run on **mock data** (no backend needed). The screens are converted from the Stitch designs one set at a time.
 
-## Tech stack (planned)
+## Progress
+
+| Set | Area | Status |
+|---|---|---|
+| 01 | Landing, environment choice, logins, password reset, company registration | ✅ Done |
+| 02 | Super Admin: dashboard, companies, subscriptions & plans, billing & invoices, transactions, platform users, roles & permissions, notifications | ✅ Done |
+| 03 | Company Admin: dashboard, company profile & branding, branches & warehouses, warehouse details, zones/racks/bins & labels, units/categories/tax, numbering/costing/approval rules, document & notification settings, staff, roles & permissions | ✅ Done |
+| 04 | Products | ⏳ Planned |
+| 05 | Inventory | ⏳ Planned |
+| 06 | Purchasing | ⏳ Planned |
+| 07 | Sales & Delivery | ⏳ Planned |
+| 08 | Costing & Finance | ⏳ Planned |
+| 09–10 | Remaining screens, Reports | ⏳ Planned |
+
+Menu items for modules that aren't built yet show a **Soon** badge and open a short "coming soon" page.
+
+## Tech stack
 
 | Purpose | Technology |
 |---|---|
-| UI library | React |
-| Language | TypeScript |
+| UI library | React 19 |
+| Language | TypeScript (strict, no `enum`: uses string unions) |
 | Build tool / dev server | Vite |
-| Styling | Tailwind CSS |
-| Routing | React Router |
-| Server state / API calls | TanStack Query + Axios |
+| Styling | Tailwind CSS v4 (design tokens in `src/index.css`) |
+| Routing | React Router (`createBrowserRouter`) |
 | Forms & validation | React Hook Form + Zod |
-| Tables & charts | TanStack Table, Recharts |
-| Barcode scanning | Camera-based scanning library (to be chosen) and hardware scanners |
-| Languages | English + Urdu (RTL) via i18n |
-| Testing | Vitest + React Testing Library |
+| Icons | lucide-react |
+| Barcodes | JsBarcode (Code 128 and EAN-13 labels) |
+| Linting | oxlint |
 
-## Planned folder layout
-
-```
-frontend/
-├── public/
-├── src/
-│   ├── app/            # App shell, routing, providers
-│   ├── features/       # One folder per module: products, inventory, purchasing, sales, finance, reports
-│   ├── components/     # Shared UI components
-│   ├── layouts/        # Dashboard, mobile-task and portal layouts
-│   ├── lib/            # API client, auth, helpers
-│   ├── i18n/           # English and Urdu translations
-│   └── main.tsx
-├── index.html
-├── package.json
-└── vite.config.ts
-```
-
-## Main screens (planned)
-
-- Login, company selection, role-based dashboard
-- Products, variants, batches, barcodes
-- Warehouses, bins, stock levels, transfers, cycle counts
-- Purchase orders, goods receiving, supplier invoices
-- Quotations, sales orders, pick lists, dispatch, FBR invoices
-- Customer and supplier ledgers, payments, aging
-- Reports: stock valuation, dead stock, ABC, margin, reorder suggestions
-- Warehouse staff task inbox (mobile)
-- Supplier portal and customer portal
-
-## Getting started (after the project is created)
+## Getting started
 
 ```bash
 cd frontend
 npm install
-cp .env.example .env      # set VITE_API_URL to the backend address
-npm run dev               # starts on http://localhost:5173
+cp .env.example .env      # optional: the defaults use mock data
+npm run dev               # http://localhost:5173
 ```
 
-## Environment variables (planned)
+### Test accounts (mock mode only)
 
-| Variable | Description | Example |
+The test logins are listed at the top of [`src/mocks/data/users.ts`](src/mocks/data/users.ts):
+
+| Who | Environment | Sign in at |
 |---|---|---|
-| `VITE_API_URL` | Backend API base URL | `http://localhost:3000/api` |
+| Super Admin (full access) | Sandbox and Production | `/login/super-admin` |
+| Billing and Onboarding staff (limited permissions) | Sandbox and Production | `/login/super-admin` |
+| Company Admin, Demo Traders | Sandbox | `/login/company` (company `demo-traders`) |
+| Company Admin, Al-Noor Distributors | Production | `/login/company` (company `al-noor-distributors`) |
+| Warehouse Manager, Al-Noor (limited role, one warehouse) | Production | `/login/company` (company `al-noor-distributors`) |
 
-## Scripts (planned)
+Pick the environment first on `/environment`. Sandbox and Production keep completely separate data.
+
+Mock data is kept in the browser's **session storage**, so changes survive a page refresh. Close the tab to start again from the original sample data.
+
+## Environment variables
+
+| Variable | Description | Default |
+|---|---|---|
+| `VITE_USE_MOCK_API` | `true` = answer from mock data inside the app, `false` = call the real backend | `true` |
+| `VITE_SANDBOX_API_URL` | Backend URL for the Sandbox environment | `http://localhost:3000/api` |
+| `VITE_PRODUCTION_API_URL` | Backend URL for the Production environment | `http://localhost:3000/api` |
+
+## Scripts
 
 | Command | Purpose |
 |---|---|
 | `npm run dev` | Start the development server |
-| `npm run build` | Build for production |
+| `npm run build` | Type-check (`tsc -b`) and build for production |
 | `npm run preview` | Preview the production build |
-| `npm run test` | Run unit tests |
-| `npm run lint` | Lint the code |
+| `npm run lint` | Lint the code with oxlint |
+
+## Folder layout
+
+```
+frontend/src/
+├── components/        # Shared UI used by every portal
+│   ├── form/          # TextInput, SelectInput, Checkbox, FormField, LogoUpload…
+│   ├── layout/        # AppShell (sidebar, top bar, profile menu, notifications, search), PageHeader
+│   ├── permissions/   # PermissionMatrixTable (modules × actions)
+│   ├── table/         # DataTable, Pagination, TableToolbar
+│   └── ui/            # Button, Modal, ConfirmDialog, Tabs, StatCard, StatusBadge, Barcode, ActivityFeed…
+├── config/            # App settings, storage keys, Pakistan options (provinces)
+├── context/           # Auth, environment, toast and company-workspace providers
+├── features/          # One folder per area
+│   ├── landing/ environment/ auth/ registration/   # Set 01
+│   ├── super-admin/   # Set 02
+│   ├── company/       # Set 03 (dashboard, facilities, locations, catalog, rules, documents, staff, roles…)
+│   └── notifications/ placeholder/
+├── hooks/             # useAuth, usePermissions, useWorkspace, useAsync, useToast…
+├── mocks/             # Mock "backend": sample data, stores, permission checks
+├── routes/            # Paths, router, route guards (role + permission)
+├── services/          # API layer: one service per resource
+│   ├── api/           # HTTP client, errors, query strings
+│   ├── platform/      # Super Admin APIs
+│   └── company/       # Company APIs
+├── types/             # Shared TypeScript types
+└── utils/             # Formatting, CSV, units, pricing/tax, document numbering…
+```
+
+## How the code is organised
+
+- **Pages never call `fetch` or touch mock data.** They call a service (e.g. `facilityService.list()`). Each service function contains the real `http` call *and* a mock branch, chosen by `VITE_USE_MOCK_API`. Switching to the real backend needs no page changes.
+- **Company services never take a company id.** The company comes from the signed-in user (the backend reads it from the token), so a user can only reach their own company's data.
+- **Permissions:**
+  - **Role:** each role has a matrix of module × action (view, create, update, delete, approve, export). The sidebar, buttons and routes (`RequirePermission`) follow it.
+  - **Mock checks:** the mock layer checks permissions again, the way the backend will.
+  - **Warehouse scope:** a role can be limited to assigned warehouses. Those users only see their warehouses and the staff who work there.
+- **Settings are shared, not copied:** later sets will reuse the unit conversions (`utils/units.ts`), tax and rounding (`utils/pricing.ts`) and document numbers (`utils/numbering.ts`) configured in Set 03.
+- **Fixed choices live in one options file per area** (`platformOptions.ts`, `companyOptions.ts`), so labels and badge colours change in one place.
+- **Pakistan localisation:**
+  - **Formats:** amounts in PKR (`Rs 24,999`), NTN/STRN fields, Pakistani sample companies and cities.
+  - **Tax:** the 18% GST rule and the July fiscal year.
+
+## Main screens and routes
+
+**Public (Set 01):** `/` landing · `/environment` · `/login/super-admin` · `/login/company` · `/forgot-password` · `/register/...` (3 steps + submitted)
+
+**Super Admin (Set 02):** `/super-admin/dashboard` · `/companies` (list, add, details, edit) · `/subscriptions` · `/plans` · `/billing` (invoices, print) · `/transactions` · `/platform-users` · `/roles` · `/notifications`
+
+**Company (Set 03):**
+
+| Route | Screen |
+|---|---|
+| `/app/dashboard` | Operations dashboard (follows the warehouse picked in the top bar) |
+| `/app/settings/profile` | Company profile, tax registration and document branding preview |
+| `/app/warehouses`, `/app/warehouses/:id` | Branches & warehouses list, warehouse details (tabs) |
+| `/app/locations`, `/app/locations/labels` | Zones, racks & bins, bulk creation, barcode label printing |
+| `/app/settings/units-tax` | Units & conversions, categories & brands, taxes, currency & rounding, sample product |
+| `/app/settings/rules` | Document numbering, costing method, negative stock, reorder defaults, approval limits |
+| `/app/settings/documents` | Document templates, barcode labels, alert rules, notification preferences, reminders |
+| `/app/staff` | Staff: invite, edit, assign warehouses, activate/deactivate |
+| `/app/roles` | Company roles and permission matrix |
+| `/app/notifications` | All notifications |
