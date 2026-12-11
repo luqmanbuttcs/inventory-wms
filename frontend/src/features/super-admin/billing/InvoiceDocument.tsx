@@ -2,7 +2,7 @@ import { Boxes } from 'lucide-react'
 import { PLATFORM_LEGAL_ENTITY } from '@/config/app'
 import type { Invoice } from '@/types/billing'
 import { formatCurrency, formatDate } from '@/utils/format'
-import { StatusBadge } from '../components/StatusBadge'
+import { StatusBadge } from '@/components/ui/StatusBadge'
 import { BILLING_CYCLE_LABELS, INVOICE_STATUS } from '../platformOptions'
 
 /**

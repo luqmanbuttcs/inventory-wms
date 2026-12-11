@@ -1,11 +1,25 @@
 import { createBrowserRouter, Outlet } from 'react-router'
+import { ComingSoonModulePage } from '@/features/company/ComingSoonModulePage'
+import { CompanyLayout } from '@/features/company/CompanyLayout'
+import { COMPANY_CRUMB } from '@/features/company/companyNav'
+import { CatalogSettingsPage } from '@/features/company/catalog/CatalogSettingsPage'
+import { DocumentSettingsPage } from '@/features/company/documents/DocumentSettingsPage'
+import { TestLabelPage } from '@/features/company/documents/TestLabelPage'
+import { CompanyDashboardPage } from '@/features/company/dashboard/CompanyDashboardPage'
+import { FacilitiesPage } from '@/features/company/facilities/FacilitiesPage'
+import { FacilityDetailsPage } from '@/features/company/facilities/FacilityDetailsPage'
+import { LocationLabelsPage } from '@/features/company/locations/LocationLabelsPage'
+import { LocationsPage } from '@/features/company/locations/LocationsPage'
+import { CompanyProfilePage } from '@/features/company/profile/CompanyProfilePage'
+import { CompanyRolesPage } from '@/features/company/roles/CompanyRolesPage'
+import { BusinessRulesPage } from '@/features/company/rules/BusinessRulesPage'
+import { StaffPage } from '@/features/company/staff/StaffPage'
 import { CompanyLoginPage } from '@/features/auth/pages/CompanyLoginPage'
 import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage'
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage'
 import { SuperAdminLoginPage } from '@/features/auth/pages/SuperAdminLoginPage'
 import { EnvironmentSelectionPage } from '@/features/environment/EnvironmentSelectionPage'
 import { LandingPage } from '@/features/landing/LandingPage'
-import { ComingSoonDashboardPage } from '@/features/placeholder/ComingSoonDashboardPage'
 import { NotFoundPage } from '@/features/placeholder/NotFoundPage'
 import { CompanyProfileStepPage } from '@/features/registration/pages/CompanyProfileStepPage'
 import { OperationsStepPage } from '@/features/registration/pages/OperationsStepPage'
@@ -19,13 +33,17 @@ import { PlatformUsersPage } from '@/features/super-admin/access/PlatformUsersPa
 import { RolesPage } from '@/features/super-admin/access/RolesPage'
 import { InvoicePrintPage } from '@/features/super-admin/billing/InvoicePrintPage'
 import { InvoicesPage } from '@/features/super-admin/billing/InvoicesPage'
-import { NotificationsPage } from '@/features/super-admin/NotificationsPage'
+import { NotificationsPage } from '@/features/notifications/NotificationsPage'
 import { PlansPage } from '@/features/super-admin/plans/PlansPage'
 import { SubscriptionsPage } from '@/features/super-admin/subscriptions/SubscriptionsPage'
 import { TransactionsPage } from '@/features/super-admin/transactions/TransactionsPage'
 import { SuperAdminDashboardPage } from '@/features/super-admin/dashboard/SuperAdminDashboardPage'
 import { SuperAdminLayout } from '@/features/super-admin/SuperAdminLayout'
+import { SUPER_ADMIN_CRUMB } from '@/features/super-admin/superAdminNav'
+import { companyNotificationService } from '@/services/company/companyNotificationService'
+import { notificationService } from '@/services/platform/notificationService'
 import { RequireEnvironment, RequirePermission, RequireRole } from './guards'
+import { COMING_SOON_MODULES } from './comingSoonModules'
 import { PATHS } from './paths'
 
 /**
@@ -34,6 +52,7 @@ import { PATHS } from './paths'
  * Expected Set 01 flow:
  *   Landing -> Environment -> Login or Registration (Step 1 -> Step 2 -> Review -> Submitted)
  * Set 02: Super Admin portal under /super-admin/... (SuperAdminLayout + permission guards).
+ * Set 03: Company Admin portal under /app/... (CompanyLayout + company permission guards).
  */
 export const router = createBrowserRouter([
   { path: PATHS.home, element: <LandingPage /> },
@@ -115,19 +134,66 @@ export const router = createBrowserRouter([
                 element: <RequirePermission module="roles" />,
                 children: [{ path: PATHS.superAdminRoles, element: <RolesPage /> }],
               },
-              { path: PATHS.superAdminNotifications, element: <NotificationsPage /> },
+              {
+                path: PATHS.superAdminNotifications,
+                element: <NotificationsPage source={notificationService} homeCrumb={SUPER_ADMIN_CRUMB} />,
+              },
             ],
           },
         ],
       },
 
-      // Company workspace (placeholder until Set 03).
+      // Set 03 – Company Admin portal. Every page works on the signed-in user's own company only
+      // (the backend takes the company from the login token). RequirePermission checks the user's company role.
       {
         element: <RequireRole roles={['company_admin']} />,
         children: [
           {
-            path: PATHS.companyDashboard,
-            element: <ComingSoonDashboardPage area="Company Workspace" nextSet="Set 03" />,
+            element: <CompanyLayout />,
+            children: [
+              { path: PATHS.companyDashboard, element: <CompanyDashboardPage /> },
+              {
+                element: <RequirePermission module="settings" />,
+                children: [
+                  { path: PATHS.companyProfile, element: <CompanyProfilePage /> },
+                  { path: PATHS.companyCatalogSettings, element: <CatalogSettingsPage /> },
+                  { path: PATHS.companyRules, element: <BusinessRulesPage /> },
+                  { path: PATHS.companyDocumentSettings, element: <DocumentSettingsPage /> },
+                  { path: PATHS.companyTestLabel, element: <TestLabelPage /> },
+                ],
+              },
+              {
+                element: <RequirePermission module="warehouses" />,
+                children: [
+                  { path: PATHS.companyFacilities, element: <FacilitiesPage /> },
+                  { path: PATHS.companyFacilityDetails, element: <FacilityDetailsPage /> },
+                  { path: PATHS.companyLocations, element: <LocationsPage /> },
+                  { path: PATHS.companyLocationLabels, element: <LocationLabelsPage /> },
+                ],
+              },
+              {
+                element: <RequirePermission module="staff" />,
+                children: [
+                  { path: PATHS.companyStaff, element: <StaffPage /> },
+                  { path: PATHS.companyRoles, element: <CompanyRolesPage /> },
+                ],
+              },
+              {
+                path: PATHS.companyNotifications,
+                element: <NotificationsPage source={companyNotificationService} homeCrumb={COMPANY_CRUMB} />,
+              },
+
+              // Modules built in later sets.
+              ...COMING_SOON_MODULES.map((module) => ({
+                element: <RequirePermission module={module.module} />,
+                children: [
+                  {
+                    path: module.path,
+                    element: <ComingSoonModulePage title={module.title} set={module.set} description={module.description} />,
+                  },
+                ],
+              })),
+            ],
           },
         ],
       },

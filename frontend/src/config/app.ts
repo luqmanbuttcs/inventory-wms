@@ -17,6 +17,7 @@ export const STORAGE_KEYS = {
   registrationDraft: 'stockpulse.registration.draft',
   registrationResult: 'stockpulse.registration.result',
   sidebarCollapsed: 'stockpulse.sidebarCollapsed',
+  selectedFacility: 'stockpulse.company.selectedFacility',
 } as const
 
 /**

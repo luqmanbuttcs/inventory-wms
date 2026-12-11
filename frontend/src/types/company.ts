@@ -95,7 +95,8 @@ export interface CompanyUser {
   fullName: string
   email: string
   roleLabel: string
-  isActive: boolean
+  /** Same statuses as the company's own staff list. */
+  status: 'active' | 'invited' | 'deactivated'
   lastLoginAt: string | null
 }
 

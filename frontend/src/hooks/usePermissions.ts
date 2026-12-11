@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import type { PermissionAction, PlatformModule } from '@/types/permissions'
+import type { PermissionAction, PermissionModule } from '@/types/permissions'
 import { useAuth } from './useAuth'
 
 /**
@@ -15,7 +15,7 @@ export function usePermissions() {
   const permissions = user?.permissions
 
   const can = useCallback(
-    (module: PlatformModule, action: PermissionAction) => permissions?.[module]?.includes(action) ?? false,
+    (module: PermissionModule, action: PermissionAction) => permissions?.[module]?.includes(action) ?? false,
     [permissions],
   )
 

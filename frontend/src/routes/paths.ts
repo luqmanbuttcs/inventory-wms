@@ -35,8 +35,28 @@ export const PATHS = {
   superAdminRoles: '/super-admin/roles',
   superAdminNotifications: '/super-admin/notifications',
 
-  // Company workspace (built in Set 03)
+  // Set 03 – Company Admin portal (always the signed-in user's own company)
   companyDashboard: '/app/dashboard',
+  companyProfile: '/app/settings/profile',
+  companyFacilities: '/app/warehouses',
+  companyFacilityDetails: '/app/warehouses/:facilityId',
+  companyLocations: '/app/locations',
+  companyLocationLabels: '/app/locations/labels',
+  companyCatalogSettings: '/app/settings/units-tax',
+  companyRules: '/app/settings/rules',
+  companyDocumentSettings: '/app/settings/documents',
+  companyTestLabel: '/app/settings/documents/test-label',
+  companyStaff: '/app/staff',
+  companyRoles: '/app/roles',
+  companyNotifications: '/app/notifications',
+
+  // Company modules built in later sets (shown as "coming soon" for now)
+  companyProducts: '/app/products',
+  companyInventory: '/app/inventory',
+  companyPurchasing: '/app/purchasing',
+  companySales: '/app/sales',
+  companyFinance: '/app/finance',
+  companyReports: '/app/reports',
 } as const
 
 /** Paths that contain an id. Use these instead of building strings by hand. */
@@ -44,6 +64,11 @@ export const superAdminPaths = {
   companyDetails: (companyId: string) => `/super-admin/companies/${companyId}`,
   companyEdit: (companyId: string) => `/super-admin/companies/${companyId}/edit`,
   invoicePrint: (invoiceId: string) => `/super-admin/billing/invoices/${invoiceId}/print`,
+}
+
+/** Company portal paths that contain an id. */
+export const companyPaths = {
+  facilityDetails: (facilityId: string) => `/app/warehouses/${facilityId}`,
 }
 
 /** Where each role lands after signing in. More portals are added in later sets. */

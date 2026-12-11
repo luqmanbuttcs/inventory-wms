@@ -82,7 +82,12 @@ export function Sidebar({ sections, portalLabel, homePath, isCollapsed, onToggle
                   }
                 >
                   <item.icon className="size-4 shrink-0" aria-hidden="true" />
-                  <span className={cn(isCollapsed && 'lg:sr-only')}>{item.label}</span>
+                  <span className={cn('flex-1', isCollapsed && 'lg:sr-only')}>{item.label}</span>
+                  {item.badge && (
+                    <span className={cn('rounded-full bg-surface-low px-2 text-label-sm text-on-surface-variant', isCollapsed && 'lg:hidden')}>
+                      {item.badge}
+                    </span>
+                  )}
                 </NavLink>
               ))}
             </div>

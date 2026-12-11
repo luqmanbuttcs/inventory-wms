@@ -12,7 +12,7 @@ import { superAdminPaths } from '@/routes/paths'
 import { invoiceService } from '@/services/platform/invoiceService'
 import type { Invoice } from '@/types/billing'
 import { formatCurrency, formatDate } from '@/utils/format'
-import { StatusBadge } from '../../components/StatusBadge'
+import { StatusBadge } from '@/components/ui/StatusBadge'
 import { INVOICE_STATUS } from '../../platformOptions'
 
 /** Invoices of ONE company. Needs the billing:view permission. */

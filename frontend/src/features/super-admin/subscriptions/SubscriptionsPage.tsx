@@ -20,8 +20,9 @@ import type { BillingCycle, SubscriptionRow, SubscriptionStatus } from '@/types/
 import { cn } from '@/utils/cn'
 import { downloadCsv } from '@/utils/csv'
 import { formatCurrency, formatDate } from '@/utils/format'
-import { StatusBadge } from '../components/StatusBadge'
-import { BILLING_CYCLE_LABELS, SUBSCRIPTION_STATUS, toOptions } from '../platformOptions'
+import { StatusBadge } from '@/components/ui/StatusBadge'
+import { toOptions } from '@/utils/options'
+import { BILLING_CYCLE_LABELS, SUBSCRIPTION_STATUS } from '../platformOptions'
 import { SUPER_ADMIN_CRUMB } from '../superAdminNav'
 import { SubscriptionDetailsDrawer } from './SubscriptionDetailsDrawer'
 

@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router'
 import { Boxes, Pencil, Users, Wallet, Warehouse } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { ActivityFeed } from '@/components/ui/ActivityFeed'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { ErrorState, LoadingState } from '@/components/ui/DataStates'
@@ -14,8 +15,8 @@ import { usePermissions } from '@/hooks/usePermissions'
 import { PATHS, superAdminPaths } from '@/routes/paths'
 import { companyService } from '@/services/platform/companyService'
 import { formatCurrency, formatDate, formatLimit, formatNumber, initialsOf } from '@/utils/format'
-import { ActivityFeed } from '../components/ActivityFeed'
-import { StatusBadge } from '../components/StatusBadge'
+import { PLATFORM_ACTIVITY_ICONS } from '../components/activityIcons'
+import { StatusBadge } from '@/components/ui/StatusBadge'
 import { BILLING_CYCLE_LABELS, COMPANY_STATUS } from '../platformOptions'
 import { SUPER_ADMIN_CRUMB } from '../superAdminNav'
 import { CompanyBillingTab } from './tabs/CompanyBillingTab'
@@ -23,7 +24,7 @@ import { CompanySubscriptionTab } from './tabs/CompanySubscriptionTab'
 import { CompanyUsersTab } from './tabs/CompanyUsersTab'
 import { getStatusAction } from './companyStatusAction'
 import { CompanyStatusDialog } from './CompanyStatusDialog'
-import { DetailList } from '../components/DetailList'
+import { DetailList } from '@/components/ui/DetailList'
 
 /**
  * Set 02, screen 3: one company's profile, subscription, counts and status.
@@ -167,7 +168,7 @@ export function CompanyDetailsPage() {
               </SectionCard>
 
               <SectionCard title="Recent Activity">
-                <ActivityFeed events={activity.slice(0, 5)} />
+                <ActivityFeed events={activity.slice(0, 5)} icons={PLATFORM_ACTIVITY_ICONS} />
               </SectionCard>
             </div>
 
@@ -203,7 +204,7 @@ export function CompanyDetailsPage() {
         {activeTab === 'billing' && <CompanyBillingTab companyId={company.id} />}
         {activeTab === 'activity' && (
           <SectionCard title="Activity" description="Everything that happened to this company's account.">
-            <ActivityFeed events={activity} />
+            <ActivityFeed events={activity} icons={PLATFORM_ACTIVITY_ICONS} />
           </SectionCard>
         )}
       </div>

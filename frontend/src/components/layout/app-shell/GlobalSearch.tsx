@@ -1,17 +1,26 @@
 import { useCallback, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Building2, CreditCard, FileText, Search } from 'lucide-react'
+import { Search, type LucideIcon } from 'lucide-react'
 import { TextInput } from '@/components/form/TextInput'
 import { useAsync } from '@/hooks/useAsync'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { useDismiss } from '@/hooks/useDismiss'
-import { searchService } from '@/services/platform/searchService'
-import type { SearchResult } from '@/types/platform'
+import type { SearchResult } from '@/types/common'
 
-const KIND_ICONS = { company: Building2, invoice: FileText, transaction: CreditCard }
+/**
+ * Top-bar search. Each portal passes its own search function and an icon per result kind:
+ *
+ *   <GlobalSearch search={searchService.search} icons={{ company: Building2 }} label="Search companies" />
+ */
+interface GlobalSearchProps {
+  search: (term: string) => Promise<SearchResult[]>
+  icons: Record<string, LucideIcon>
+  /** Read by screen readers. */
+  label: string
+  placeholder: string
+}
 
-/** Top-bar search across companies, invoices and transactions. */
-export function GlobalSearch() {
+export function GlobalSearch({ search, icons, label, placeholder }: GlobalSearchProps) {
   const navigate = useNavigate()
   const [term, setTerm] = useState('')
   const [isOpen, setIsOpen] = useState(false)
@@ -21,8 +30,8 @@ export function GlobalSearch() {
 
   const debouncedTerm = useDebouncedValue(term.trim(), 250)
   const loadResults = useCallback(
-    () => (debouncedTerm.length >= 2 ? searchService.search(debouncedTerm) : Promise.resolve<SearchResult[]>([])),
-    [debouncedTerm],
+    () => (debouncedTerm.length >= 2 ? search(debouncedTerm) : Promise.resolve<SearchResult[]>([])),
+    [debouncedTerm, search],
   )
   const { data: results = [], isLoading } = useAsync(loadResults)
 
@@ -41,8 +50,8 @@ export function GlobalSearch() {
         role="combobox"
         aria-expanded={showPanel}
         aria-controls="global-search-results"
-        aria-label="Search companies, invoices and transactions"
-        placeholder="Search companies, invoices, transactions…"
+        aria-label={label}
+        placeholder={placeholder}
         leftIcon={Search}
         value={term}
         onChange={(event) => {
@@ -64,7 +73,7 @@ export function GlobalSearch() {
             <li className="px-4 py-3 text-body-sm text-on-surface-variant">No matches for "{debouncedTerm}".</li>
           )}
           {results.map((result) => {
-            const Icon = KIND_ICONS[result.kind]
+            const Icon = icons[result.kind] ?? Search
             return (
               <li key={`${result.kind}-${result.id}`} role="option" aria-selected="false">
                 <button

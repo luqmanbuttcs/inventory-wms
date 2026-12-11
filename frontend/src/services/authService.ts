@@ -2,6 +2,7 @@ import { USE_MOCK_API } from '@/config/app'
 import { mockUsers, type MockUser } from '@/mocks/data/users'
 import { createId, simulateNetworkDelay } from '@/mocks/mockServer'
 import { getPlatformStore, saveStore } from '@/mocks/platformStore'
+import { getWorkspace, saveWorkspace } from '@/mocks/workspaceStore'
 import type {
   AuthSession,
   AuthUser,
@@ -132,7 +133,26 @@ export const authService = {
       throw new ApiError('This company is still awaiting verification by StockPulse.', 403, 'TENANT_PENDING')
     }
 
-    return createMockSession(user, environment, SESSION_HOURS_DEFAULT)
+    // The staff record in the company's workspace decides status, role and permissions.
+    const workspace = getWorkspace(company.id, environment)
+    const member = workspace.staff.find((candidate) => candidate.email.toLowerCase() === user.email.toLowerCase())
+    if (!member || member.status !== 'active') {
+      throw new ApiError('This account has been deactivated. Contact your Company Admin.', 403, 'ACCOUNT_DEACTIVATED')
+    }
+    const role = workspace.roles.find((candidate) => candidate.id === member.roleId)
+    member.lastLoginAt = new Date().toISOString()
+    saveWorkspace(company.id, environment)
+
+    const session = createMockSession(user, environment, SESSION_HOURS_DEFAULT)
+    session.user = {
+      ...session.user,
+      id: member.id,
+      fullName: member.fullName,
+      companyName: company.name,
+      companyRoleName: role?.name ?? 'No role',
+      permissions: role?.permissions ?? {},
+    }
+    return session
   },
 
   /** Returns public workspace details for the login screen, or null if not found. */

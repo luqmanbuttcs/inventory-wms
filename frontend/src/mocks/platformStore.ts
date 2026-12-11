@@ -1,10 +1,10 @@
 import { getStoredEnvironment } from '@/utils/environmentStorage'
 import type { Invoice, Subscription, SubscriptionPlan, Transaction } from '@/types/billing'
-import type { Company, CompanyUser } from '@/types/company'
+import type { Company } from '@/types/company'
 import type { EnvironmentId } from '@/types/environment'
 import type { ActivityEvent, PlatformNotification, PlatformRole, PlatformUser } from '@/types/platform'
 import { buildActivity, buildBillingData, buildNotifications } from './data/billingSeed'
-import { createCompanyUsers, seedCompanies, seedSubscriptionPlans } from './data/companies'
+import { seedCompanies, seedSubscriptionPlans } from './data/companies'
 import { seedPlans } from './data/plans'
 import { seedPlatformRoles } from './data/platformRoles'
 import { seedPlatformUsers } from './data/platformUsers'
@@ -16,13 +16,13 @@ import { seedPlatformUsers } from './data/platformUsers'
  *   touch Production data (and the other way round).
  * - Changes are saved in sessionStorage, so they survive a page reload but
  *   reset when the tab is closed.
+ * - Each company's own staff, settings and warehouses live in workspaceStore.ts.
  * - Only mock services (src/services/...) read or change it. Screens never import it.
  *
  * When the real backend is connected (VITE_USE_MOCK_API=false) this file is not used.
  */
 export interface PlatformStore {
   companies: Company[]
-  companyUsers: CompanyUser[]
   plans: SubscriptionPlan[]
   subscriptions: Subscription[]
   invoices: Invoice[]
@@ -34,7 +34,7 @@ export interface PlatformStore {
 }
 
 /** Bump this when the seed data changes shape, so old saved copies are ignored. */
-const STORE_VERSION = 1
+const STORE_VERSION = 2
 const storageKey = (environment: EnvironmentId) => `stockpulse.mock.platform.v${STORE_VERSION}.${environment}`
 
 const stores: Partial<Record<EnvironmentId, PlatformStore>> = {}
@@ -48,7 +48,6 @@ function createStore(environment: EnvironmentId): PlatformStore {
 
   return {
     companies,
-    companyUsers: companies.flatMap(createCompanyUsers),
     plans,
     ...billing,
     roles: structuredClone(seedPlatformRoles),

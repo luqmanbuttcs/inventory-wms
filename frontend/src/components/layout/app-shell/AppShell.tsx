@@ -4,7 +4,7 @@ import { Menu } from 'lucide-react'
 import { STORAGE_KEYS } from '@/config/app'
 import { EnvironmentBadge, SandboxStrip } from '../EnvironmentBadge'
 import type { NavSection } from './navTypes'
-import { ProfileMenu } from './ProfileMenu'
+import { ProfileMenu, type ProfileLink } from './ProfileMenu'
 import { Sidebar } from './Sidebar'
 
 /**
@@ -19,17 +19,21 @@ interface AppShellProps {
   homePath: string
   signOutPath: string
   navSections: NavSection[]
+  /** Optional content at the start of the top bar (e.g. company name and warehouse picker). */
+  topBarStart?: ReactNode
   /** Optional search box in the top bar. */
   search?: ReactNode
   /** Optional bell icon with notifications. */
   notifications?: ReactNode
+  /** Extra links in the profile drop-down (e.g. "Company profile"). */
+  profileLinks?: ProfileLink[]
 }
 
 function loadCollapsed(): boolean {
   return localStorage.getItem(STORAGE_KEYS.sidebarCollapsed) === 'true'
 }
 
-export function AppShell({ portalLabel, homePath, signOutPath, navSections, search, notifications }: AppShellProps) {
+export function AppShell({ portalLabel, homePath, signOutPath, navSections, topBarStart, search, notifications, profileLinks }: AppShellProps) {
   const [isCollapsed, setIsCollapsed] = useState(loadCollapsed)
   const [isMobileOpen, setIsMobileOpen] = useState(false)
 
@@ -49,18 +53,18 @@ export function AppShell({ portalLabel, homePath, signOutPath, navSections, sear
       <div className="flex flex-1">
         <div className="contents print:hidden">
           <Sidebar
-          sections={navSections}
-          portalLabel={portalLabel}
-          homePath={homePath}
-          isCollapsed={isCollapsed}
-          onToggleCollapsed={toggleCollapsed}
-          isMobileOpen={isMobileOpen}
+            sections={navSections}
+            portalLabel={portalLabel}
+            homePath={homePath}
+            isCollapsed={isCollapsed}
+            onToggleCollapsed={toggleCollapsed}
+            isMobileOpen={isMobileOpen}
             onCloseMobile={() => setIsMobileOpen(false)}
           />
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-20 flex h-16 print:hidden items-center gap-3 border-b border-outline-variant bg-surface px-4 md:px-6">
+          <header className="sticky top-0 z-20 flex h-16 items-center print:hidden gap-3 border-b border-outline-variant bg-surface px-4 md:px-6">
             <button
               type="button"
               onClick={() => setIsMobileOpen(true)}
@@ -69,12 +73,13 @@ export function AppShell({ portalLabel, homePath, signOutPath, navSections, sear
             >
               <Menu className="size-5" aria-hidden="true" />
             </button>
+            {topBarStart}
             <div className="min-w-0 flex-1">{search}</div>
             <div className="hidden md:block">
               <EnvironmentBadge showSwitch={false} />
             </div>
             {notifications}
-            <ProfileMenu signOutPath={signOutPath} />
+            <ProfileMenu signOutPath={signOutPath} links={profileLinks} />
           </header>
 
           <main id="main-content" className="flex flex-1 flex-col gap-6 p-4 md:p-6 lg:p-8 print:p-0">

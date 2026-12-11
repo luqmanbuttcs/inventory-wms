@@ -8,6 +8,7 @@ import {
   saveStore,
   type PlatformStore,
 } from '@/mocks/platformStore'
+import { applyCompanyWarehouses, getWorkspace, saveWorkspace } from '@/mocks/workspaceStore'
 import type { ListQuery, PagedResult } from '@/types/api'
 import type { ActivityEvent } from '@/types/platform'
 import type {
@@ -81,7 +82,7 @@ export const companyService = {
       company,
       plan: store.plans.find((plan) => plan.id === company.planId) ?? null,
       subscription: store.subscriptions.find((subscription) => subscription.companyId === companyId) ?? null,
-      activeUserCount: store.companyUsers.filter((user) => user.companyId === companyId && user.isActive).length,
+      activeUserCount: getWorkspace(companyId).staff.filter((member) => member.status === 'active').length,
     }
   },
 
@@ -126,15 +127,7 @@ export const companyService = {
       status: isPaid ? 'trial' : 'active',
       autoRenew: true,
     })
-    store.companyUsers.push({
-      id: `${company.id}-usr-01`,
-      companyId: company.id,
-      fullName: input.owner.fullName,
-      email: input.owner.email,
-      roleLabel: 'Company Admin (Owner)',
-      isActive: true,
-      lastLoginAt: null,
-    })
+    // The owner becomes the first staff member when the workspace is created (see workspaceSeed.ts).
     logActivity(store, {
       companyId: company.id,
       message: `${company.name} was created on the ${plan.name} plan`,
@@ -158,6 +151,9 @@ export const companyService = {
     const { billingCycle, ...companyFields } = input
     const planChanged = company.planId !== input.planId
     Object.assign(company, companyFields, { name: input.name.trim() })
+    // Keep the company's own warehouse list in step with the Super Admin's edit.
+    applyCompanyWarehouses(company, getWorkspace(companyId))
+    saveWorkspace(companyId)
 
     // Changing the plan or cycle updates the subscription's price from the next renewal.
     const subscription = store.subscriptions.find((item) => item.companyId === companyId)
@@ -192,11 +188,8 @@ export const companyService = {
     requirePermission('companies', company.status === 'pending' ? 'approve' : 'manage')
 
     const verb = company.status === 'pending' ? 'approved' : status === 'active' ? 're-activated' : 'suspended'
+    // A suspended company's staff can't sign in (checked at login), so their accounts don't need changing.
     company.status = status
-    // Staff can't use a suspended workspace.
-    for (const user of store.companyUsers.filter((item) => item.companyId === companyId)) {
-      user.isActive = status === 'active'
-    }
     logActivity(store, { companyId, message: `${company.name} was ${verb}`, actor: currentActorName(), kind: 'company' })
     saveStore()
     return company
@@ -208,8 +201,22 @@ export const companyService = {
 
     await simulateNetworkDelay(300)
     requirePermission('companies', 'view')
-    const users = getPlatformStore()
-      .companyUsers.filter((user) => user.companyId === companyId)
+    // Read from the company's own workspace: staff are stored once, there.
+    findCompany(getPlatformStore(), companyId)
+    const workspace = getWorkspace(companyId)
+    const users = workspace.staff
+      .map((member): CompanyUser => {
+        const roleName = workspace.roles.find((role) => role.id === member.roleId)?.name ?? 'No role'
+        return {
+          id: member.id,
+          companyId,
+          fullName: member.fullName,
+          email: member.email,
+          roleLabel: member.isOwner ? `${roleName} (Owner)` : roleName,
+          status: member.status,
+          lastLoginAt: member.lastLoginAt,
+        }
+      })
       .filter((user) => matchesSearch(query.search, user.fullName, user.email, user.roleLabel))
     return paginate(users, query.page, query.pageSize)
   },

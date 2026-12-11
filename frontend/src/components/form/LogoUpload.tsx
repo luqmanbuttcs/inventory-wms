@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button'
 /**
  * Company logo picker with preview.
  * The image is read into a data URL so it can be previewed and kept in the
- * registration draft. Only PNG, JPG or SVG up to 2 MB are accepted.
+ * draft being edited. Only PNG, JPG or SVG up to 2 MB are accepted.
  */
 const MAX_SIZE_BYTES = 2 * 1024 * 1024
 const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/svg+xml']

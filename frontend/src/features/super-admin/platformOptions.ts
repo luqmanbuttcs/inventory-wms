@@ -1,4 +1,3 @@
-import type { SelectOption } from '@/types/common'
 import type {
   BillingCycle,
   InvoiceStatus,
@@ -76,18 +75,4 @@ export const PLAN_FEATURES: Array<{ key: PlanFeatureKey; label: string }> = [
   { key: 'account_manager', label: 'Dedicated account manager' },
 ]
 
-/** Pakistani provinces and territories, for company addresses. */
-export const PROVINCE_OPTIONS: SelectOption[] = [
-  'Punjab',
-  'Sindh',
-  'Khyber Pakhtunkhwa',
-  'Balochistan',
-  'Islamabad Capital Territory',
-  'Gilgit-Baltistan',
-  'Azad Jammu and Kashmir',
-].map((name) => ({ value: name, label: name }))
 
-/** Turn a status map into drop-down options: [{ value: 'active', label: 'Active' }, ...]. */
-export function toOptions(map: Record<string, { label: string } | string>): SelectOption[] {
-  return Object.entries(map).map(([value, entry]) => ({ value, label: typeof entry === 'string' ? entry : entry.label }))
-}

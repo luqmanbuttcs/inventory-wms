@@ -1,3 +1,4 @@
+import type { AppNotification, SearchResult } from './common'
 import type { CompanyRow } from './company'
 import type { PermissionMatrix } from './permissions'
 
@@ -68,23 +69,11 @@ export interface ActivityEvent {
   kind: 'company' | 'billing' | 'subscription' | 'user' | 'security'
 }
 
-export interface PlatformNotification {
-  id: string
-  title: string
-  message: string
-  createdAt: string
-  isRead: boolean
-  /** App path to open when the notification is clicked. */
-  link: string
-}
+/** Notifications for platform staff use the shared shape. */
+export type PlatformNotification = AppNotification
 
-export interface SearchResult {
-  kind: 'company' | 'invoice' | 'transaction'
-  id: string
-  title: string
-  subtitle: string
-  link: string
-}
+/** A hit in the Super Admin top-bar search. */
+export type PlatformSearchResult = SearchResult<'company' | 'invoice' | 'transaction'>
 
 export interface MonthlyRevenue {
   /** "2026-12" */

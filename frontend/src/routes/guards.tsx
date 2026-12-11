@@ -4,7 +4,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useEnvironment } from '@/hooks/useEnvironment'
 import { usePermissions } from '@/hooks/usePermissions'
 import type { UserRole } from '@/types/auth'
-import type { PermissionAction, PlatformModule } from '@/types/permissions'
+import type { PermissionAction, PermissionModule } from '@/types/permissions'
 import { getHomePathForRole, PATHS } from './paths'
 
 /**
@@ -49,7 +49,7 @@ export function RequireRole({ roles }: { roles: UserRole[] }) {
  * e.g. the "Add Company" form needs companies:create.
  * Users without it see an "Access denied" message instead.
  */
-export function RequirePermission({ module, action = 'view' }: { module: PlatformModule; action?: PermissionAction }) {
+export function RequirePermission({ module, action = 'view' }: { module: PermissionModule; action?: PermissionAction }) {
   const { can } = usePermissions()
   return can(module, action) ? <Outlet /> : <AccessDeniedPage />
 }

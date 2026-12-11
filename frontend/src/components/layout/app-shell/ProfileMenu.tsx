@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { ChevronDown, LogOut, Repeat } from 'lucide-react'
+import { ChevronDown, LogOut, Repeat, type LucideIcon } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useDismiss } from '@/hooks/useDismiss'
 import { useEnvironment } from '@/hooks/useEnvironment'
@@ -8,8 +8,15 @@ import { useToast } from '@/hooks/useToast'
 import { PATHS } from '@/routes/paths'
 import { initialsOf } from '@/utils/format'
 
-/** Avatar button in the top bar that opens the profile menu (details, switch environment, sign out). */
-export function ProfileMenu({ signOutPath }: { signOutPath: string }) {
+/** An extra link a portal adds to the menu, e.g. { label: 'Company profile', to: ..., icon: Building2 }. */
+export interface ProfileLink {
+  label: string
+  to: string
+  icon: LucideIcon
+}
+
+/** Avatar button in the top bar that opens the profile menu (details, links, switch environment, sign out). */
+export function ProfileMenu({ signOutPath, links = [] }: { signOutPath: string; links?: ProfileLink[] }) {
   const { user, logout } = useAuth()
   const { environment } = useEnvironment()
   const toast = useToast()
@@ -20,7 +27,7 @@ export function ProfileMenu({ signOutPath }: { signOutPath: string }) {
   useDismiss(menuRef, isOpen, close)
 
   if (!user) return null
-  const roleLabel = user.platformRoleName ?? user.companyName ?? 'User'
+  const roleLabel = user.platformRoleName ?? user.companyRoleName ?? 'User'
 
   async function handleSignOut() {
     setIsOpen(false)
@@ -59,6 +66,18 @@ export function ProfileMenu({ signOutPath }: { signOutPath: string }) {
               {roleLabel} · {environment?.label}
             </p>
           </div>
+          {links.map((link) => (
+            <Link
+              key={link.to}
+              role="menuitem"
+              to={link.to}
+              onClick={() => setIsOpen(false)}
+              className="mt-1 flex items-center gap-2 rounded-md px-3 py-2 text-label-lg text-on-surface hover:bg-surface-low"
+            >
+              <link.icon className="size-4" aria-hidden="true" />
+              {link.label}
+            </Link>
+          ))}
           <Link
             role="menuitem"
             to={PATHS.environment}

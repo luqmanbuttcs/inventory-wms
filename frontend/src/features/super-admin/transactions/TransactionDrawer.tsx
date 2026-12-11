@@ -14,8 +14,8 @@ import { getErrorMessage } from '@/services/api/apiError'
 import { transactionService } from '@/services/platform/transactionService'
 import type { Transaction } from '@/types/billing'
 import { formatCurrency, formatDateTime } from '@/utils/format'
-import { DetailList } from '../components/DetailList'
-import { StatusBadge } from '../components/StatusBadge'
+import { DetailList } from '@/components/ui/DetailList'
+import { StatusBadge } from '@/components/ui/StatusBadge'
 import { PAYMENT_METHOD_LABELS, TRANSACTION_STATUS } from '../platformOptions'
 
 /**

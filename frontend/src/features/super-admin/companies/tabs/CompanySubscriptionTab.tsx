@@ -3,8 +3,8 @@ import { SectionCard } from '@/components/ui/SectionCard'
 import type { Subscription, SubscriptionPlan } from '@/types/billing'
 import type { Company } from '@/types/company'
 import { formatCurrency, formatDate, formatLimit, formatNumber } from '@/utils/format'
-import { DetailList } from '../../components/DetailList'
-import { StatusBadge } from '../../components/StatusBadge'
+import { DetailList } from '@/components/ui/DetailList'
+import { StatusBadge } from '@/components/ui/StatusBadge'
 import { BILLING_CYCLE_LABELS, PLAN_FEATURES, SUBSCRIPTION_STATUS } from '../../platformOptions'
 
 /** The company's plan, billing dates and how much of each plan limit it uses. */

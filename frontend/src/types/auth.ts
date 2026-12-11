@@ -31,7 +31,12 @@ export interface AuthUser {
   companyName?: string
   /** Platform staff only: name of their platform role, e.g. "Billing Operations". */
   platformRoleName?: string
-  /** Platform staff only: what they may do in the Super Admin portal. */
+  /** Company staff only: name of their company role, e.g. "Company Admin". */
+  companyRoleName?: string
+  /**
+   * What the user may do: platform modules for platform staff,
+   * company modules for company staff (from their role).
+   */
   permissions?: PermissionMatrix
 }
 

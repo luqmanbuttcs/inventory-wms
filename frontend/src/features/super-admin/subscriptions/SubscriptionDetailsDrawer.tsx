@@ -8,8 +8,8 @@ import { usePermissions } from '@/hooks/usePermissions'
 import { superAdminPaths } from '@/routes/paths'
 import { subscriptionService } from '@/services/platform/subscriptionService'
 import { formatCurrency, formatDate } from '@/utils/format'
-import { DetailList } from '../components/DetailList'
-import { StatusBadge } from '../components/StatusBadge'
+import { DetailList } from '@/components/ui/DetailList'
+import { StatusBadge } from '@/components/ui/StatusBadge'
 import { BILLING_CYCLE_LABELS, INVOICE_STATUS, SUBSCRIPTION_STATUS } from '../platformOptions'
 
 /** Side panel with one subscription's details and its invoices. */

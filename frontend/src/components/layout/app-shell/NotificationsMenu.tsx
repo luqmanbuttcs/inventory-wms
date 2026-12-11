@@ -3,33 +3,41 @@ import { Link, useNavigate } from 'react-router'
 import { Bell } from 'lucide-react'
 import { useAsync } from '@/hooks/useAsync'
 import { useDismiss } from '@/hooks/useDismiss'
-import { PATHS } from '@/routes/paths'
-import { notificationService } from '@/services/platform/notificationService'
-import type { PlatformNotification } from '@/types/platform'
+import type { AppNotification, NotificationSource } from '@/types/common'
 import { cn } from '@/utils/cn'
 import { formatRelativeTime } from '@/utils/format'
 
-/** Bell icon with an unread counter and a drop-down list of the latest notifications. */
-export function NotificationsMenu() {
+/**
+ * Bell icon with an unread counter and a drop-down list of the latest notifications.
+ * Each portal passes its own notification service and "View all" page:
+ *
+ *   <NotificationsMenu source={notificationService} viewAllPath={PATHS.superAdminNotifications} />
+ */
+interface NotificationsMenuProps {
+  source: NotificationSource
+  viewAllPath: string
+}
+
+export function NotificationsMenu({ source, viewAllPath }: NotificationsMenuProps) {
   const navigate = useNavigate()
   const [isOpen, setIsOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const close = useCallback(() => setIsOpen(false), [])
   useDismiss(menuRef, isOpen, close)
 
-  const loadNotifications = useCallback(() => notificationService.list(), [])
+  const loadNotifications = useCallback(() => source.list(), [source])
   const { data: notifications = [], reload } = useAsync(loadNotifications)
   const unreadCount = notifications.filter((item) => !item.isRead).length
 
-  async function openNotification(notification: PlatformNotification) {
+  async function openNotification(notification: AppNotification) {
     setIsOpen(false)
-    await notificationService.markRead(notification.id)
+    await source.markRead(notification.id)
     reload()
     navigate(notification.link)
   }
 
   async function markAllRead() {
-    await notificationService.markAllRead()
+    await source.markAllRead()
     reload()
   }
 
@@ -93,7 +101,7 @@ export function NotificationsMenu() {
             ))}
           </ul>
           <Link
-            to={PATHS.superAdminNotifications}
+            to={viewAllPath}
             onClick={() => setIsOpen(false)}
             className="block border-t border-outline-variant px-4 py-3 text-center text-label-lg text-primary hover:bg-surface-low"
           >

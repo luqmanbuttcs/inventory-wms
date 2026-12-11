@@ -10,12 +10,12 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { companyService } from '@/services/platform/companyService'
 import type { CompanyUser } from '@/types/company'
 import { formatDateTime } from '@/utils/format'
-import { StatusBadge } from '../../components/StatusBadge'
+import { StatusBadge } from '@/components/ui/StatusBadge'
+import { STAFF_STATUS } from '@/features/company/companyOptions'
 
 /** Staff accounts of ONE company (read-only for the Super Admin). */
 
 const PAGE_SIZE = 8
-const ACTIVE_STYLES = { active: { label: 'Active', tone: 'success' as const }, inactive: { label: 'Inactive', tone: 'neutral' as const } }
 
 const columns: Column<CompanyUser>[] = [
   {
@@ -28,8 +28,8 @@ const columns: Column<CompanyUser>[] = [
     ),
   },
   { header: 'Role', cell: (user) => user.roleLabel },
-  { header: 'Status', cell: (user) => <StatusBadge status={user.isActive ? 'active' : 'inactive'} styles={ACTIVE_STYLES} /> },
-  { header: 'Last sign-in', cell: (user) => formatDateTime(user.lastLoginAt) },
+  { header: 'Status', cell: (user) => <StatusBadge status={user.status} styles={STAFF_STATUS} /> },
+  { header: 'Last sign-in', cell: (user) => (user.lastLoginAt ? formatDateTime(user.lastLoginAt) : 'Never') },
 ]
 
 export function CompanyUsersTab({ companyId }: { companyId: string }) {

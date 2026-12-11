@@ -4,6 +4,7 @@ import { Boxes, Building2, Download, Plus, Repeat, TrendingUp, Warehouse, Wallet
 import { SelectInput } from '@/components/form/SelectInput'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { DataTable, type Column } from '@/components/table/DataTable'
+import { ActivityFeed } from '@/components/ui/ActivityFeed'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/DataStates'
 import { SectionCard } from '@/components/ui/SectionCard'
@@ -17,8 +18,8 @@ import type { CompanyRow } from '@/types/company'
 import type { PlatformDashboardSummary } from '@/types/platform'
 import { downloadCsv } from '@/utils/csv'
 import { formatCompact, formatCurrency, formatDate, formatNumber } from '@/utils/format'
-import { ActivityFeed } from '../components/ActivityFeed'
-import { StatusBadge } from '../components/StatusBadge'
+import { PLATFORM_ACTIVITY_ICONS } from '../components/activityIcons'
+import { StatusBadge } from '@/components/ui/StatusBadge'
 import { COMPANY_STATUS } from '../platformOptions'
 import { SUPER_ADMIN_CRUMB } from '../superAdminNav'
 import { RevenueChart } from './RevenueChart'
@@ -154,7 +155,7 @@ export function SuperAdminDashboardPage() {
         </SectionCard>
 
         <SectionCard title="Recent Platform Activity">
-          <ActivityFeed events={summary.recentActivity} />
+          <ActivityFeed events={summary.recentActivity} icons={PLATFORM_ACTIVITY_ICONS} />
         </SectionCard>
       </div>
 

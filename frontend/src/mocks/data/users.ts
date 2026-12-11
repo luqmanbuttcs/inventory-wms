@@ -13,6 +13,11 @@ import type { EnvironmentId } from '@/types/environment'
  *   Onboarding     onboarding@stockpulse.pk        / Onboard@123456!  (limited permissions)
  *   Company Admin  demo-traders + owner@demotraders.pk / Demo@123456!   (Sandbox)
  *   Company Admin  al-noor-distributors + owner@alnoor.pk / Owner@123456! (Production)
+ *   Warehouse Mgr  al-noor-distributors + amna.tariq@alnoor.pk / Manager@123456! (Production;
+ *                  limited role, sees only WH-LHE-01 – for testing company permissions)
+ *
+ * Company staff sign in with these accounts, but their role, warehouses and status
+ * come from the company's staff list (Set 03 → Staff), not from this file.
  */
 export interface MockUser extends AuthUser {
   password: string
@@ -52,6 +57,17 @@ export const mockUsers: MockUser[] = [
     fullName: 'Bilal Ahmed',
     email: 'owner@alnoor.pk',
     password: 'Owner@123456!',
+    role: 'company_admin',
+    companyId: 'cmp-001',
+    companyName: 'Al-Noor Distributors (Pvt.) Ltd.',
+    companySlug: 'al-noor-distributors',
+    environments: ['production'],
+  },
+  {
+    id: 'usr-ca-001-wm',
+    fullName: 'Amna Tariq',
+    email: 'amna.tariq@alnoor.pk',
+    password: 'Manager@123456!',
     role: 'company_admin',
     companyId: 'cmp-001',
     companyName: 'Al-Noor Distributors (Pvt.) Ltd.',

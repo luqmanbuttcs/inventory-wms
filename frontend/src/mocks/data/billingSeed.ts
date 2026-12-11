@@ -8,6 +8,7 @@ import type {
   Transaction,
 } from '@/types/billing'
 import type { Company } from '@/types/company'
+import { hashOf } from '../mockServer'
 import type { ActivityEvent, PlatformNotification } from '@/types/platform'
 import type { SubscriptionSeed } from './companies'
 
@@ -40,12 +41,6 @@ function addMonths(date: Date, months: number): Date {
   return copy
 }
 
-/** A stable number from a string, used instead of Math.random() so data never changes. */
-function hashOf(text: string): number {
-  let hash = 0
-  for (const char of text) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
-  return hash
-}
 
 // ---------- payment methods ----------
 

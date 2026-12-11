@@ -6,33 +6,39 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/DataStates'
 import { useAsync } from '@/hooks/useAsync'
-import { notificationService } from '@/services/platform/notificationService'
-import type { PlatformNotification } from '@/types/platform'
+import type { AppNotification, NotificationSource } from '@/types/common'
 import { cn } from '@/utils/cn'
 import { formatDateTime } from '@/utils/format'
-import { SUPER_ADMIN_CRUMB } from './superAdminNav'
 
-/** Every notification for platform staff (the bell icon shows only the latest). */
-export function NotificationsPage() {
+/**
+ * Every notification for the signed-in user (the bell icon shows only the latest).
+ * Shared by all portals: each passes its own notification service and home breadcrumb.
+ */
+interface NotificationsPageProps {
+  source: NotificationSource
+  homeCrumb: { label: string; to: string }
+}
+
+export function NotificationsPage({ source, homeCrumb }: NotificationsPageProps) {
   const navigate = useNavigate()
-  const loadNotifications = useCallback(() => notificationService.list(), [])
+  const loadNotifications = useCallback(() => source.list(), [source])
   const { data: notifications, error, reload } = useAsync(loadNotifications)
   const unreadCount = notifications?.filter((item) => !item.isRead).length ?? 0
 
-  async function open(notification: PlatformNotification) {
-    await notificationService.markRead(notification.id)
+  async function open(notification: AppNotification) {
+    await source.markRead(notification.id)
     navigate(notification.link)
   }
 
   async function markAllRead() {
-    await notificationService.markAllRead()
+    await source.markAllRead()
     reload()
   }
 
   return (
     <>
       <PageHeader
-        breadcrumbs={[SUPER_ADMIN_CRUMB, { label: 'Notifications' }]}
+        breadcrumbs={[homeCrumb, { label: 'Notifications' }]}
         title="Notifications"
         description={unreadCount ? `${unreadCount} unread` : 'You are all caught up.'}
         actions={

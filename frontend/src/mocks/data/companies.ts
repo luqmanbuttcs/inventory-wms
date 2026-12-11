@@ -1,5 +1,5 @@
 import type { BillingCycle, SubscriptionStatus } from '@/types/billing'
-import type { Company, CompanyUser } from '@/types/company'
+import type { Company } from '@/types/company'
 
 /**
  * Mock tenant companies (the one list of companies used by every screen).
@@ -441,7 +441,7 @@ const CITY_CODES: Record<string, string> = {
   Sukkur: 'SKZ',
 }
 
-function cityCode(city: string): string {
+export function cityCode(city: string): string {
   return CITY_CODES[city] ?? city.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase()
 }
 
@@ -499,43 +499,10 @@ export const seedSubscriptionPlans: SubscriptionSeed[] = companySeeds.map((seed)
 // Generated from a name list so each company gets `staffCount` users.
 // ---------------------------------------------------------------------------
 
-const STAFF_NAMES = [
+export const STAFF_NAMES = [
   'Ali Raza', 'Hina Aslam', 'Waqas Ahmed', 'Nida Farooq', 'Imran Shah', 'Rabia Noor',
   'Asad Mehmood', 'Mehwish Iqbal', 'Junaid Akram', 'Sadia Khalid', 'Kashif Nawaz', 'Amna Tariq',
   'Shahid Hussain', 'Iqra Saleem', 'Tariq Jamil', 'Ayesha Noman', 'Bilal Yousaf', 'Hafsa Riaz',
   'Danish Ali', 'Maira Khan', 'Usama Zafar', 'Komal Abbas', 'Farhan Qadir', 'Zara Sheikh',
   'Noman Ijaz', 'Laiba Anwar', 'Owais Raza', 'Sobia Ashraf', 'Haris Malik', 'Areeba Hassan',
 ]
-
-const STAFF_ROLES = ['Warehouse Manager', 'Purchase Officer', 'Sales Officer', 'Warehouse Staff', 'Accountant', 'Warehouse Staff']
-
-export function createCompanyUsers(company: Company): CompanyUser[] {
-  const domain = company.email.split('@')[1]
-  const owner: CompanyUser = {
-    id: `${company.id}-usr-01`,
-    companyId: company.id,
-    fullName: company.owner.fullName,
-    email: company.owner.email,
-    roleLabel: 'Company Admin (Owner)',
-    isActive: company.status !== 'suspended',
-    lastLoginAt: company.status === 'pending' ? null : '2026-12-10T19:30:00+05:00',
-  }
-
-  // Start at a different name for each company so lists don't all look the same.
-  const offset = Number(company.code.replace(/\D/g, '')) % STAFF_NAMES.length
-  const staff = Array.from({ length: Math.max(company.staffCount - 1, 0) }, (_, index): CompanyUser => {
-    const fullName = STAFF_NAMES[(offset + index) % STAFF_NAMES.length]
-    const emailUser = fullName.toLowerCase().replace(/\s+/g, '.')
-    return {
-      id: `${company.id}-usr-${String(index + 2).padStart(2, '0')}`,
-      companyId: company.id,
-      fullName,
-      email: `${emailUser}@${domain}`,
-      roleLabel: STAFF_ROLES[index % STAFF_ROLES.length],
-      isActive: index % 9 !== 8,
-      lastLoginAt: company.status === 'pending' ? null : `2026-12-${String(10 - (index % 9)).padStart(2, '0')}T1${index % 9}:15:00+05:00`,
-    }
-  })
-
-  return [owner, ...staff]
-}
